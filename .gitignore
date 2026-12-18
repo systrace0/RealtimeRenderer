@@ -1,0 +1,42 @@
+# --- Claude / AI assistant files (personal, not part of the project) ---
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# --- CMake build output ---
+build/
+out/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+
+# --- Visual Studio / MSVC ---
+.vs/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.idb
+*.tlog
+
+# --- Other editors ---
+.vscode/
+.idea/
+
+# --- Compiled binaries ---
+# Note: *.obj is deliberately not listed, because it is also a 3D model format.
+# MSVC object files already land inside build/.
+*.exe
+*.dll
+*.lib
+*.exp
+
+# --- Compiled shaders (Vulkan, later) ---
+*.spv
+
+# --- Logs, dumps, OS clutter ---
+*.log
+*.dmp
+Thumbs.db
+desktop.ini
+.DS_Store
