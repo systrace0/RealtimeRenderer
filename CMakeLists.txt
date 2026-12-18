@@ -6,6 +6,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(ENABLE_SANITIZERS "Build with AddressSanitizer and UBSan" OFF)
+if(ENABLE_SANITIZERS)
+    # Set before any target, so GLFW and GLAD are built the same way.
+    # ASan on Windows does not work with the debug C runtime.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 include(FetchContent)
 
 set(GLFW_BUILD_DOCS OFF)
@@ -26,8 +35,18 @@ target_include_directories(glad SYSTEM PUBLIC vendor/glad/include)
 add_executable(RealtimeRenderer src/main.cpp)
 target_link_libraries(RealtimeRenderer PRIVATE glfw glad)
 
-if(MSVC)
-    target_compile_options(RealtimeRenderer PRIVATE /W4 /permissive-)
-endif()
+target_compile_options(RealtimeRenderer PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
 
-set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT RealtimeRenderer)
+if(ENABLE_SANITIZERS)
+    # Put the ASan runtime DLL next to the .exe so it can start from anywhere.
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} -print-resource-dir
+        OUTPUT_VARIABLE CLANG_RESOURCE_DIR
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    add_custom_command(TARGET RealtimeRenderer POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CLANG_RESOURCE_DIR}/lib/windows/clang_rt.asan_dynamic-x86_64.dll"
+            $<TARGET_FILE_DIR:RealtimeRenderer>
+    )
+endif()
